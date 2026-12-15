@@ -64,15 +64,19 @@ public class LoadEntryRepositoryAdapter implements LoadEntryRepositoryPort {
     }
 
     @Override
-    public Optional<LoadEntry> findLastByExerciseIdInAndUserIdAndWorkoutIdIsNull(List<UUID> exerciseIds, UUID userId) {
+    public List<LoadEntry> findLastByExerciseIdInAndUserIdAndWorkoutIdIsNull(List<UUID> exerciseIds, UUID userId) {
         return jpaRepository.findLastByExerciseIdInAndUserIdAndWorkoutIdIsNullOrderByCreatedAtDesc(exerciseIds, userId)
-            .map(LoadEntryEntity::toDomain);
+            .stream()
+            .map(LoadEntryEntity::toDomain)
+            .toList();
     }
 
     @Override
-    public Optional<LoadEntry> findLastByExerciseIdInAndUserIdAndWorkoutId(List<UUID> exerciseIds, UUID userId, UUID workoutId) {
+    public List<LoadEntry> findLastByExerciseIdInAndUserIdAndWorkoutId(List<UUID> exerciseIds, UUID userId, UUID workoutId) {
         return jpaRepository.findLastByExerciseIdInAndUserIdAndWorkoutIdOrderByCreatedAtDesc(exerciseIds, userId, workoutId)
-            .map(LoadEntryEntity::toDomain);
+            .stream()
+            .map(LoadEntryEntity::toDomain)
+            .toList();
     }
 
     @Override
