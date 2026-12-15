@@ -13,7 +13,6 @@ import com.backend.gym.notification.application.port.in.GetNotificationsUseCase;
 import com.backend.gym.notification.application.port.in.MarkNotificationReadUseCase;
 import com.backend.gym.notification.application.port.in.SendPushNotificationUseCase;
 import com.backend.gym.notification.application.port.out.AsyncPushNotificationPort;
-import com.backend.gym.notification.application.port.out.PushNotificationPort;
 import com.backend.gym.notification.application.port.out.PushNotificationRepositoryPort;
 import com.backend.gym.notification.application.port.out.UserDeviceTokenRepositoryPort;
 import com.backend.gym.notification.domain.PushNotification;

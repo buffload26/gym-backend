@@ -26,7 +26,7 @@ public interface LoadEntryJpaRepository extends JpaRepository<LoadEntryEntity, U
                 AND l2.workout IS NULL
         )
     """)
-    Optional<LoadEntryEntity> findLastByExerciseIdInAndUserIdAndWorkoutIdIsNullOrderByCreatedAtDesc(
+    List<LoadEntryEntity> findLastByExerciseIdInAndUserIdAndWorkoutIdIsNullOrderByCreatedAtDesc(
         @Param("exerciseIds") List<UUID> exerciseIds,
         @Param("userId") UUID userId
     );
@@ -42,7 +42,7 @@ public interface LoadEntryJpaRepository extends JpaRepository<LoadEntryEntity, U
                 AND l2.workout.id = :workoutId
         )
     """)
-    Optional<LoadEntryEntity> findLastByExerciseIdInAndUserIdAndWorkoutIdOrderByCreatedAtDesc(
+    List<LoadEntryEntity> findLastByExerciseIdInAndUserIdAndWorkoutIdOrderByCreatedAtDesc(
         @Param("exerciseIds") List<UUID> exerciseIds,
         @Param("userId") UUID userId,
         @Param("workoutId") UUID workoutId
