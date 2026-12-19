@@ -51,6 +51,7 @@ public class UserController {
     public ResponseEntity<UserResponse> create(@RequestBody CreateUserRequest request) {
         CreateUserCommand command = new CreateUserCommand(
             request.name(),
+            request.username(),
             request.email(),
             request.password()
         );
@@ -89,6 +90,14 @@ public class UserController {
         User user = getUserUseCase.findById(id);
         return ResponseEntity.ok(UserResponse.fromDomain(user));
     }
+
+    @GetMapping("/exists-by-username")
+@Operation(summary = "Check username availability", description = "Checks whether a username is already in use")
+@ApiResponse(responseCode = "200", description = "Check performed successfully")
+public ResponseEntity<Boolean> existsByUsername(@RequestParam String username) {
+    boolean exists = getUserUseCase.existsByUsername(username);
+    return ResponseEntity.ok(exists);
+}
 
     @PutMapping("/{id}")
     @Operation(summary = "Update user", description = "Updates an existing user's data")

@@ -10,12 +10,14 @@ import org.springframework.stereotype.Service;
 
 import com.backend.gym.shared.exception.user.EmailAlreadyInUseException;
 import com.backend.gym.shared.exception.user.UserNotFoundException;
+import com.backend.gym.shared.exception.user.UsernameAlreadyInUseException;
 import com.backend.gym.user.application.port.in.CreateUserUseCase;
 import com.backend.gym.user.application.port.in.DeleteUserUseCase;
 import com.backend.gym.user.application.port.in.GetUserUseCase;
 import com.backend.gym.user.application.port.in.UpdateUserUseCase;
 import com.backend.gym.user.application.port.out.UserRepositoryPort;
 import com.backend.gym.user.domain.User;
+import com.backend.gym.user.domain.UserPlan;
 
 import lombok.RequiredArgsConstructor;
 
@@ -36,16 +38,23 @@ public class UserService implements
             throw new EmailAlreadyInUseException(command.email());
         }
 
+        if (repository.existsByUsername(command.username())) {
+            throw new UsernameAlreadyInUseException(command.username());
+        }
+
         String hashed = passwordEncoder.encode(command.password());
 
         User user = new User(
             null,
             command.name(),
+            command.username(),
             command.email(),
             hashed,
             null,
             null,
             false,
+            UserPlan.FREE,
+            null,
             LocalDateTime.now(),
             LocalDateTime.now()
         );
@@ -65,6 +74,11 @@ public class UserService implements
     }
 
     @Override
+    public boolean existsByUsername(String username) {
+        return repository.existsByUsername(username);
+    }
+
+    @Override
     public Page<User> findAll(Pageable pageable) {
         return repository.findAll(pageable);
     }
@@ -75,11 +89,14 @@ public class UserService implements
         User updated = new User(
             existing.id(),
             command.name(),
+            existing.username(),
             command.email(),
             existing.passwordHash(),
             existing.verificationCode(),
             existing.verificationCodeExpiresAt(),
             existing.isVerified(),
+            existing.plan(),
+            existing.planExpiresAt(),
             existing.createdAt(),
             LocalDateTime.now()
         );

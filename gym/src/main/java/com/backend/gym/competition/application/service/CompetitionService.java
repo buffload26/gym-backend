@@ -19,6 +19,7 @@ import com.backend.gym.competition.application.port.in.GetCompetitionUseCase;
 import com.backend.gym.competition.application.port.in.UpdateCompetitionUseCase;
 import com.backend.gym.competition.application.port.out.CompetitionParticipantRepositoryPort;
 import com.backend.gym.competition.application.port.out.CompetitionRepositoryPort;
+import com.backend.gym.competition.application.service.validator.CompetitionParticipationLimitValidator;
 import com.backend.gym.competition.domain.Competition;
 import com.backend.gym.competition.domain.CompetitionParticipant;
 import com.backend.gym.competition.domain.CompetitionParticipantStatus;
@@ -51,6 +52,8 @@ public class CompetitionService implements
     private final CompetitionParticipantRepositoryPort participantRepository;
     private final FileStoragePort fileStoragePort;
 
+    private final CompetitionParticipationLimitValidator participationLimitValidator;
+
     @Override
     @Transactional
     public Competition execute(CreateCompetitionCommand command) {
@@ -64,6 +67,8 @@ public class CompetitionService implements
         if (command.createdByUserId() != null) {
             createdByUser = userRepository.findById(command.createdByUserId())
                 .orElseThrow(() -> new UserNotFoundException(command.createdByUserId()));
+            
+            participationLimitValidator.validate(createdByUser);
         }
 
         String imageUrl = null;

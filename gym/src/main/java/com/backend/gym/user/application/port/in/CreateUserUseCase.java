@@ -7,6 +7,7 @@ public interface CreateUserUseCase {
 
     record CreateUserCommand(
         String name,
+        String username,
         String email,
         String password
     ) {}

@@ -16,6 +16,7 @@ import com.backend.gym.competition.application.port.in.LeaveCompetitionParticipa
 import com.backend.gym.competition.application.port.in.RejectCompetitionInviteUseCase;
 import com.backend.gym.competition.application.port.out.CompetitionParticipantRepositoryPort;
 import com.backend.gym.competition.application.port.out.CompetitionRepositoryPort;
+import com.backend.gym.competition.application.service.validator.CompetitionParticipationLimitValidator;
 import com.backend.gym.competition.domain.Competition;
 import com.backend.gym.competition.domain.CompetitionParticipant;
 import com.backend.gym.competition.domain.CompetitionParticipantStatus;
@@ -47,6 +48,8 @@ public class CompetitionParticipantService implements
     
     private final SendPushNotificationUseCase sendPushNotificationUseCase;
 
+    private final CompetitionParticipationLimitValidator participationLimitValidator;
+
     @Override
     @Transactional
     public CompetitionParticipant execute(JoinCompetitionParticipantCommand command) {
@@ -66,6 +69,8 @@ public class CompetitionParticipantService implements
                 "User is already participating in this competition"
             );
         }
+
+        participationLimitValidator.validate(user);
 
         CompetitionParticipant participant = new CompetitionParticipant(
             null,
@@ -131,6 +136,8 @@ public class CompetitionParticipantService implements
         if (existing.status() != CompetitionParticipantStatus.PENDING) {
             throw new CompetitionInviteNotPendingException();
         }
+
+        participationLimitValidator.validate(existing.user());
 
         CompetitionParticipant accepted = new CompetitionParticipant(
             existing.id(),

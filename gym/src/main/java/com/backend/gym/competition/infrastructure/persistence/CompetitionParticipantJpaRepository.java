@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.backend.gym.competition.domain.CompetitionParticipantStatus;
 import com.backend.gym.competition.infrastructure.persistence.projection.CompetitionParticipantCountProjection;
 
 public interface CompetitionParticipantJpaRepository extends
@@ -61,4 +62,15 @@ public interface CompetitionParticipantJpaRepository extends
         AND cp.status = 'ACCEPTED'
     """)
     long countByCompetitionId(@Param("competitionId") UUID competitionId);
+
+    @Query("""
+        SELECT COUNT(cp.id)
+        FROM CompetitionParticipantEntity cp
+        WHERE cp.user.id = :userId
+        AND cp.status = :status
+    """)
+    long countByUserIdAndStatus(
+        @Param("userId") UUID userId,
+        @Param("status") CompetitionParticipantStatus status
+    );
 }

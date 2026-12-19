@@ -22,6 +22,7 @@ public interface CompetitionParticipantRepositoryPort {
         CompetitionParticipantStatus status,
         Pageable pageable
     );
+    long countByUserIdAndStatus(UUID userId, CompetitionParticipantStatus status);
     void deleteByCompetitionIdAndUserId(UUID competitionId, UUID userId);
     long countByCompetitionId(UUID competitionId);
     Map<UUID, Long> countByCompetitionIds(List<UUID> competitionIds);

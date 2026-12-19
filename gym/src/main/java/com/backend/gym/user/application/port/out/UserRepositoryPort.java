@@ -13,6 +13,7 @@ public interface UserRepositoryPort {
     Optional<User> findById(UUID id);
     Optional<User> findByEmail(String email);
     Page<User> findAll(Pageable pageable);
+    boolean existsByUsername(String username);
     boolean existsByEmail(String email);
     void deleteById(UUID id);
 }

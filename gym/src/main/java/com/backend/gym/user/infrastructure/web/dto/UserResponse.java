@@ -8,8 +8,10 @@ import java.util.UUID;
 public record UserResponse(
     UUID id,
     String name,
+    String username,
     String email,
     boolean isVerified,
+    String plan,
     LocalDateTime createdAt,
     LocalDateTime updatedAt
 ) {
@@ -17,8 +19,10 @@ public record UserResponse(
         return new UserResponse(
             user.id(),
             user.name(),
+            user.username(),
             user.email(),
             user.isVerified(),
+            user.plan().name(),
             user.createdAt(),
             user.updatedAt()
         );

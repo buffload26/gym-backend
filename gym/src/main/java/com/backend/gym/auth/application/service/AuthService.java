@@ -97,9 +97,9 @@ public class AuthService implements
         LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(15);
 
         User updated = new User(
-            user.id(), user.name(), user.email(), user.passwordHash(),
-            code, expiresAt, false,
-            user.createdAt(), LocalDateTime.now()
+            user.id(), user.name(), user.username(), user.email(), 
+            user.passwordHash(), code, expiresAt, false, user.plan(), 
+            user.planExpiresAt(), user.createdAt(), LocalDateTime.now()
         );
         userRepository.save(updated);
 
@@ -128,9 +128,9 @@ public class AuthService implements
         }
 
         User verified = new User(
-            user.id(), user.name(), user.email(), user.passwordHash(),
-            user.verificationCode(), user.verificationCodeExpiresAt(), true,
-            user.createdAt(), LocalDateTime.now()
+            user.id(), user.name(), user.username(), user.email(), 
+            user.passwordHash(), user.verificationCode(), user.verificationCodeExpiresAt(), true, 
+            user.plan(), user.planExpiresAt(), user.createdAt(), LocalDateTime.now()
         );
         userRepository.save(verified);
     }
@@ -144,9 +144,9 @@ public class AuthService implements
         LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(15);
 
         User updated = new User(
-            user.id(), user.name(), user.email(), user.passwordHash(),
-            code, expiresAt, user.isVerified(),
-            user.createdAt(), LocalDateTime.now()
+            user.id(), user.name(), user.username(), user.email(), 
+            user.passwordHash(), code, expiresAt, user.isVerified(),
+            user.plan(), user.planExpiresAt(), user.createdAt(), LocalDateTime.now()
         );
         userRepository.save(updated);
 
@@ -175,10 +175,10 @@ public class AuthService implements
         }
 
         User updated = new User(
-            user.id(), user.name(), user.email(),
+            user.id(), user.name(), user.username(), user.email(),
             passwordEncoder.encode(command.newPassword()),
             null, null, user.isVerified(),
-            user.createdAt(), LocalDateTime.now()
+            user.plan(), user.planExpiresAt(), user.createdAt(), LocalDateTime.now()
         );
         userRepository.save(updated);
     }

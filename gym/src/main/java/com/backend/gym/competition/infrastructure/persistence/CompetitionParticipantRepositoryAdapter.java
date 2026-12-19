@@ -93,4 +93,9 @@ public class CompetitionParticipantRepositoryAdapter
                 CompetitionParticipantCountProjection::count
             ));
     }
+    
+    @Override
+    public long countByUserIdAndStatus(UUID userId, CompetitionParticipantStatus status) {
+        return jpaRepository.countByUserIdAndStatus(userId, status);
+    }
 }

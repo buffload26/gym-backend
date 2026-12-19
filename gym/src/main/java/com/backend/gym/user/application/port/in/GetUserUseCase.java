@@ -11,4 +11,5 @@ public interface GetUserUseCase {
     User findById(UUID id);
     User findByEmail(String email);
     Page<User> findAll(Pageable pageable); 
+    boolean existsByUsername(String username);
 }
