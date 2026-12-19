@@ -1,5 +1,6 @@
 package com.backend.gym.user.application.port.out;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,4 +17,5 @@ public interface UserRepositoryPort {
     boolean existsByUsername(String username);
     boolean existsByEmail(String email);
     void deleteById(UUID id);
+    int downgradeExpiredPlans(LocalDateTime now);
 }

@@ -14,6 +14,7 @@ import com.backend.gym.shared.exception.user.UsernameAlreadyInUseException;
 import com.backend.gym.user.application.port.in.CreateUserUseCase;
 import com.backend.gym.user.application.port.in.DeleteUserUseCase;
 import com.backend.gym.user.application.port.in.GetUserUseCase;
+import com.backend.gym.user.application.port.in.UpdateUserPlanUseCase;
 import com.backend.gym.user.application.port.in.UpdateUserUseCase;
 import com.backend.gym.user.application.port.out.UserRepositoryPort;
 import com.backend.gym.user.domain.User;
@@ -27,6 +28,7 @@ public class UserService implements
         CreateUserUseCase,
         GetUserUseCase,
         UpdateUserUseCase,
+        UpdateUserPlanUseCase,
         DeleteUserUseCase {
 
     private final UserRepositoryPort repository;
@@ -100,6 +102,32 @@ public class UserService implements
             existing.createdAt(),
             LocalDateTime.now()
         );
+        return repository.save(updated);
+    }
+
+    @Override
+    public User execute(UpdateUserPlanCommand command) {
+        User existing = findById(command.userId());
+
+        LocalDateTime newExpiresAt = command.plan() == UserPlan.FREE
+            ? null
+            : LocalDateTime.now().plusDays(30);
+
+        User updated = new User(
+            existing.id(),
+            existing.name(),
+            existing.username(),
+            existing.email(),
+            existing.passwordHash(),
+            existing.verificationCode(),
+            existing.verificationCodeExpiresAt(),
+            existing.isVerified(),
+            command.plan(),
+            newExpiresAt,
+            existing.createdAt(),
+            LocalDateTime.now()
+        );
+
         return repository.save(updated);
     }
 

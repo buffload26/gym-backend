@@ -5,11 +5,14 @@ import com.backend.gym.user.application.port.in.CreateUserUseCase.CreateUserComm
 import com.backend.gym.user.application.port.in.DeleteUserUseCase;
 import com.backend.gym.user.application.port.in.GetUserDashboardUseCase;
 import com.backend.gym.user.application.port.in.GetUserUseCase;
+import com.backend.gym.user.application.port.in.UpdateUserPlanUseCase;
+import com.backend.gym.user.application.port.in.UpdateUserPlanUseCase.UpdateUserPlanCommand;
 import com.backend.gym.user.application.port.in.UpdateUserUseCase;
 import com.backend.gym.user.application.port.in.UpdateUserUseCase.UpdateUserCommand;
 import com.backend.gym.user.domain.User;
 import com.backend.gym.user.domain.UserDashboard;
 import com.backend.gym.user.infrastructure.web.dto.CreateUserRequest;
+import com.backend.gym.user.infrastructure.web.dto.UpdateUserPlanRequest;
 import com.backend.gym.user.infrastructure.web.dto.UpdateUserRequest;
 import com.backend.gym.user.infrastructure.web.dto.UserDashboardResponse;
 import com.backend.gym.user.infrastructure.web.dto.UserResponse;
@@ -39,6 +42,7 @@ public class UserController {
     private final CreateUserUseCase createUserUseCase;
     private final GetUserUseCase getUserUseCase;
     private final UpdateUserUseCase updateUserUseCase;
+    private final UpdateUserPlanUseCase updateUserPlanUseCase;
     private final DeleteUserUseCase deleteUserUseCase;
     private final GetUserDashboardUseCase getUserDashboardUseCase;
 
@@ -92,12 +96,12 @@ public class UserController {
     }
 
     @GetMapping("/exists-by-username")
-@Operation(summary = "Check username availability", description = "Checks whether a username is already in use")
-@ApiResponse(responseCode = "200", description = "Check performed successfully")
-public ResponseEntity<Boolean> existsByUsername(@RequestParam String username) {
-    boolean exists = getUserUseCase.existsByUsername(username);
-    return ResponseEntity.ok(exists);
-}
+    @Operation(summary = "Check username availability", description = "Checks whether a username is already in use")
+    @ApiResponse(responseCode = "200", description = "Check performed successfully")
+    public ResponseEntity<Boolean> existsByUsername(@RequestParam String username) {
+        boolean exists = getUserUseCase.existsByUsername(username);
+        return ResponseEntity.ok(exists);
+    }
 
     @PutMapping("/{id}")
     @Operation(summary = "Update user", description = "Updates an existing user's data")
@@ -109,6 +113,19 @@ public ResponseEntity<Boolean> existsByUsername(@RequestParam String username) {
                                                @RequestBody UpdateUserRequest request) {
         UpdateUserCommand command = new UpdateUserCommand(id, request.name(), request.email());
         User user = updateUserUseCase.execute(command);
+        return ResponseEntity.ok(UserResponse.fromDomain(user));
+    }
+
+    @PatchMapping("/{id}/plan")
+    @Operation(summary = "Update user plan", description = "Changes the user's subscription plan and renews expiration when applicable")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Plan updated successfully"),
+        @ApiResponse(responseCode = "404", description = "User not found")
+    })
+    public ResponseEntity<UserResponse> updatePlan(@PathVariable UUID id,
+                                                    @RequestBody UpdateUserPlanRequest request) {
+        UpdateUserPlanCommand command = new UpdateUserPlanCommand(id, request.plan());
+        User user = updateUserPlanUseCase.execute(command);
         return ResponseEntity.ok(UserResponse.fromDomain(user));
     }
 

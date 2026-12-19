@@ -1,5 +1,6 @@
 package com.backend.gym.user.infrastructure.persistence;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -52,5 +53,10 @@ public class UserRepositoryAdapter implements UserRepositoryPort {
     @Override
     public void deleteById(UUID id) {
         jpaRepository.deleteById(id);
+    }
+
+    @Override
+    public int downgradeExpiredPlans(LocalDateTime now) {
+        return jpaRepository.downgradeExpiredPlans(now);
     }
 }
