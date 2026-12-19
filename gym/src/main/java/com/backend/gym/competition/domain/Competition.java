@@ -17,6 +17,7 @@ public record Competition(
     CompetitionStatus status,
     LocalDateTime startAt,
     LocalDateTime endAt,
+    Integer maxParticipants,
     LocalDateTime deletedAt,
     LocalDateTime createdAt,
     LocalDateTime updatedAt

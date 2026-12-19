@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.backend.gym.competition.application.port.in.AcceptCompetitionUseCase;
+import com.backend.gym.competition.application.port.in.CancelCompetitionUseCase;
 import com.backend.gym.competition.application.port.in.CreateCompetitionUseCase;
 import com.backend.gym.competition.application.port.in.CreateCompetitionUseCase.CreateCompetitionCommand;
 import com.backend.gym.competition.application.port.in.DeleteCompetitionUseCase;
@@ -57,7 +59,9 @@ public class CompetitionController {
     private final GetCompetitionUseCase getCompetitionUseCase;
     private final UpdateCompetitionUseCase updateCompetitionUseCase;
     private final DeleteCompetitionUseCase deleteCompetitionUseCase;
+    private final AcceptCompetitionUseCase acceptCompetitionPaymentUseCase;
     private final FinishCompetitionUseCase finishCompetitionUseCase;
+    private final CancelCompetitionUseCase cancelCompetitionUseCase;
 
     private final GetCompetitionParticipantUseCase getCompetitionParticipantUseCase;
 
@@ -76,6 +80,7 @@ public class CompetitionController {
             request.rules(),
             request.image(),
             request.exerciseId(),
+            request.maxParticipants(),
             request.createdByUserId(),
             request.startAt(),
             request.endAt()
@@ -194,6 +199,18 @@ public class CompetitionController {
         return ResponseEntity.ok(CompetitionResponse.fromDomain(competition));
     }
 
+    @PatchMapping("/{id}/accept")
+    @Operation(summary = "Accept competition payment", description = "Confirms payment and activates a pending competition")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Payment accepted, competition is now active"),
+        @ApiResponse(responseCode = "404", description = "Competition not found"),
+        @ApiResponse(responseCode = "409", description = "Competition is not pending payment")
+    })
+    public ResponseEntity<CompetitionResponse> acceptPayment(@PathVariable UUID id) {
+        Competition competition = acceptCompetitionPaymentUseCase.accept(id);
+        return ResponseEntity.ok(CompetitionResponse.fromDomain(competition));
+    }
+
     @PatchMapping("/{id}/finish")
     @Operation(
         summary = "Finish competition",
@@ -208,6 +225,18 @@ public class CompetitionController {
 
         Competition competition = finishCompetitionUseCase.finish(id);
 
+        return ResponseEntity.ok(CompetitionResponse.fromDomain(competition));
+    }
+
+    @PatchMapping("/{id}/cancel")
+    @Operation(summary = "Cancel competition", description = "Cancels a competition that hasn't finished yet")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Competition canceled successfully"),
+        @ApiResponse(responseCode = "404", description = "Competition not found"),
+        @ApiResponse(responseCode = "409", description = "Competition already finished or canceled")
+    })
+    public ResponseEntity<CompetitionResponse> cancel(@PathVariable UUID id) {
+        Competition competition = cancelCompetitionUseCase.cancel(id);
         return ResponseEntity.ok(CompetitionResponse.fromDomain(competition));
     }
 

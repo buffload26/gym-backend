@@ -17,6 +17,7 @@ public interface CreateCompetitionUseCase {
         String rules,
         MultipartFile image,
         UUID exerciseId,
+        Integer maxParticipants,
         UUID createdByUserId,
         LocalDateTime startAt,
         LocalDateTime endAt

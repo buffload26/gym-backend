@@ -1,4 +1,3 @@
-
 package com.backend.gym.competition.infrastructure.persistence;
 
 import java.time.LocalDateTime;
@@ -67,6 +66,10 @@ public class CompetitionEntity {
     @Column(name = "end_at")
     private LocalDateTime endAt;
 
+    @Column(name = "max_participants", nullable = false)
+    @Builder.Default
+    private Integer maxParticipants = 3;
+
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
@@ -88,6 +91,7 @@ public class CompetitionEntity {
             status,
             startAt,
             endAt,
+            maxParticipants,
             deletedAt,
             createdAt,
             updatedAt
@@ -114,6 +118,7 @@ public class CompetitionEntity {
             .status(competition.status())
             .startAt(competition.startAt())
             .endAt(competition.endAt())
+            .maxParticipants(competition.maxParticipants())
             .deletedAt(competition.deletedAt())
             .createdAt(competition.createdAt())
             .updatedAt(competition.updatedAt())

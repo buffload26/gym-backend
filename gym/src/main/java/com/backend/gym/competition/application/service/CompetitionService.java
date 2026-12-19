@@ -14,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.backend.gym.competition.application.port.in.DeleteCompetitionUseCase;
 import com.backend.gym.competition.application.port.in.FinishCompetitionUseCase;
+import com.backend.gym.competition.application.port.in.AcceptCompetitionUseCase;
+import com.backend.gym.competition.application.port.in.CancelCompetitionUseCase;
 import com.backend.gym.competition.application.port.in.CreateCompetitionUseCase;
 import com.backend.gym.competition.application.port.in.GetCompetitionUseCase;
 import com.backend.gym.competition.application.port.in.UpdateCompetitionUseCase;
@@ -44,7 +46,9 @@ public class CompetitionService implements
         GetCompetitionUseCase,
         UpdateCompetitionUseCase,
         DeleteCompetitionUseCase,
-        FinishCompetitionUseCase {
+        AcceptCompetitionUseCase,
+        FinishCompetitionUseCase,
+        CancelCompetitionUseCase {
 
     private final CompetitionRepositoryPort repository;
     private final ExerciseRepositoryPort exerciseRepository;
@@ -77,6 +81,10 @@ public class CompetitionService implements
             imageUrl = fileStoragePort.upload(command.image());
         }
 
+        CompetitionStatus initialStatus = command.maxParticipants() < 3
+            ? CompetitionStatus.ACTIVE
+            : CompetitionStatus.PENDING_PAYMENT;
+
         Competition competition = new Competition(
             null,
             command.title(),
@@ -85,9 +93,10 @@ public class CompetitionService implements
             imageUrl,
             exercise,
             createdByUser,
-            CompetitionStatus.ACTIVE,
+            initialStatus,
             command.startAt(),
             command.endAt(),
+            command.maxParticipants(),
             null,
             LocalDateTime.now(),
             LocalDateTime.now()
@@ -182,6 +191,7 @@ public class CompetitionService implements
             existing.status(),
             command.startAt(),
             command.endAt(),
+            existing.maxParticipants(),
             existing.deletedAt(),
             existing.createdAt(),
             LocalDateTime.now()
@@ -206,12 +216,42 @@ public class CompetitionService implements
             existing.status(),
             existing.startAt(),
             existing.endAt(),
+            existing.maxParticipants(),
             LocalDateTime.now(),
             existing.createdAt(),
             LocalDateTime.now()
         );
 
         repository.save(deleted);
+    }
+
+    @Override
+    @Transactional
+    public Competition accept(UUID id) {
+        Competition existing = findById(id).competition();
+
+        if (existing.status() != CompetitionStatus.PENDING_PAYMENT) {
+            throw new IllegalStateException("Only competitions pending payment can be accepted");
+        }
+
+        Competition accepted = new Competition(
+            existing.id(),
+            existing.title(),
+            existing.description(),
+            existing.rules(),
+            existing.imageUrl(),
+            existing.exercise(),
+            existing.createdByUser(),
+            CompetitionStatus.ACTIVE,
+            existing.startAt(),
+            existing.endAt(),
+            existing.maxParticipants(),
+            existing.deletedAt(),
+            existing.createdAt(),
+            LocalDateTime.now()
+        );
+
+        return repository.save(accepted);
     }
 
     @Override
@@ -234,12 +274,46 @@ public class CompetitionService implements
             CompetitionStatus.FINISHED,
             existing.startAt(),
             existing.endAt(),
+            existing.maxParticipants(),
             existing.deletedAt(),
             existing.createdAt(),
             LocalDateTime.now()
         );
 
         return repository.save(finished);
+    }
+
+    @Override
+    @Transactional
+    public Competition cancel(UUID id) {
+        Competition existing = findById(id).competition();
+
+        if (existing.status() == CompetitionStatus.FINISHED) {
+            throw new IllegalStateException("Cannot cancel a finished competition");
+        }
+
+        if (existing.status() == CompetitionStatus.CANCELED) {
+            throw new IllegalStateException("Competition is already canceled");
+        }
+
+        Competition canceled = new Competition(
+            existing.id(),
+            existing.title(),
+            existing.description(),
+            existing.rules(),
+            existing.imageUrl(),
+            existing.exercise(),
+            existing.createdByUser(),
+            CompetitionStatus.CANCELED,
+            existing.startAt(),
+            existing.endAt(),
+            existing.maxParticipants(),
+            existing.deletedAt(),
+            existing.createdAt(),
+            LocalDateTime.now()
+        );
+
+        return repository.save(canceled);
     }
 
     private void validateDates(LocalDateTime startAt, LocalDateTime endAt) {
