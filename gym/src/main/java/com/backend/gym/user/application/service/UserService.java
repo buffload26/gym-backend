@@ -86,6 +86,11 @@ public class UserService implements
     }
 
     @Override
+    public Page<User> findAllByFilter(UserFilter filter, Pageable pageable) {
+        return repository.findAllByFilter(filter, pageable);
+    }
+
+    @Override
     public User execute(UpdateUserCommand command) {
         User existing = findById(command.id());
         User updated = new User(

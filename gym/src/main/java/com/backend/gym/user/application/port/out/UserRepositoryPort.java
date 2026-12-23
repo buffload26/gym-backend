@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import com.backend.gym.user.application.port.in.GetUserUseCase.UserFilter;
 import com.backend.gym.user.domain.User;
 
 public interface UserRepositoryPort {
@@ -14,6 +15,7 @@ public interface UserRepositoryPort {
     Optional<User> findById(UUID id);
     Optional<User> findByEmail(String email);
     Page<User> findAll(Pageable pageable);
+    Page<User> findAllByFilter(UserFilter filter, Pageable pageable);
     boolean existsByUsername(String username);
     boolean existsByEmail(String email);
     void deleteById(UUID id);

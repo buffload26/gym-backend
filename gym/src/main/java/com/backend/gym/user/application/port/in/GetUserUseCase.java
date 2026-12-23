@@ -10,6 +10,11 @@ import com.backend.gym.user.domain.User;
 public interface GetUserUseCase {
     User findById(UUID id);
     User findByEmail(String email);
-    Page<User> findAll(Pageable pageable); 
+    Page<User> findAll(Pageable pageable);
+    Page<User> findAllByFilter(UserFilter filter, Pageable pageable); 
     boolean existsByUsername(String username);
+
+    record UserFilter(
+        String query
+    ) {}
 }

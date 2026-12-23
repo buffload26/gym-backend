@@ -8,6 +8,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import com.backend.gym.user.application.port.in.GetUserUseCase;
+import com.backend.gym.user.application.port.in.GetUserUseCase.UserFilter;
 import com.backend.gym.user.application.port.out.UserRepositoryPort;
 import com.backend.gym.user.domain.User;
 
@@ -38,6 +40,17 @@ public class UserRepositoryAdapter implements UserRepositoryPort {
     public Page<User> findAll(Pageable pageable) {
         return jpaRepository.findAll(pageable)
             .map(UserEntity::toDomain);
+    }
+
+    @Override
+    public Page<User> findAllByFilter(GetUserUseCase.UserFilter filter, Pageable pageable) {
+        String query = filter.query();
+
+        Page<UserEntity> entities = (query == null || query.isBlank())
+            ? jpaRepository.findAll(pageable)
+            : jpaRepository.findByNameContainingIgnoreCaseOrUsernameContainingIgnoreCase(query, query, pageable);
+
+        return entities.map(UserEntity::toDomain);
     }
 
     @Override

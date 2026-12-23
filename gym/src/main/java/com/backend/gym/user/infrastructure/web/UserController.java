@@ -5,6 +5,7 @@ import com.backend.gym.user.application.port.in.CreateUserUseCase.CreateUserComm
 import com.backend.gym.user.application.port.in.DeleteUserUseCase;
 import com.backend.gym.user.application.port.in.GetUserDashboardUseCase;
 import com.backend.gym.user.application.port.in.GetUserUseCase;
+import com.backend.gym.user.application.port.in.GetUserUseCase.UserFilter;
 import com.backend.gym.user.application.port.in.UpdateUserPlanUseCase;
 import com.backend.gym.user.application.port.in.UpdateUserPlanUseCase.UpdateUserPlanCommand;
 import com.backend.gym.user.application.port.in.UpdateUserUseCase;
@@ -67,6 +68,7 @@ public class UserController {
     @Operation(summary = "List users", description = "Returns a list of all users")
     @ApiResponse(responseCode = "200", description = "List returned successfully")
     public ResponseEntity<Page<UserResponse>> findAll(
+        @RequestParam(required = false) String query,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "10") int size,
         @RequestParam(defaultValue = "name") String sort,
@@ -78,7 +80,9 @@ public class UserController {
             sort
         );
 
-        Page<UserResponse> users = getUserUseCase.findAll(pageable)
+        UserFilter filter = new UserFilter(query);
+
+        Page<UserResponse> users = getUserUseCase.findAllByFilter(filter, pageable)
             .map(UserResponse::fromDomain);
 
         return ResponseEntity.ok(users);
